@@ -27,24 +27,10 @@
       crossorigin=""
     />
 
-    /* How It Works — reliable sequential pop-up on scroll */
-      #process .process-card {
-        opacity: 0;
-        transform: translateY(28px) scale(0.96);
-        transition:
-          opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
-          transform 560ms cubic-bezier(0.22, 1, 0.36, 1) !important;
-      }
-
-      #process .process-card.is-popped {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-
-    <!-- Favicon & Mobile Home Screen Icon -->
-    <link rel="icon" type="image/png" href="https://res.cloudinary.com/shz1zcdu/image/upload/v1797998830/Untitled_Design_4.png" />
-    <link rel="shortcut icon" type="image/png" href="https://res.cloudinary.com/shz1zcdu/image/upload/v1797998830/Untitled_Design_4.png" />
-    <link rel="apple-touch-icon" href="https://res.cloudinary.com/shz1zcdu/image/upload/v1797998830/Untitled_Design_4.png" />
+  <!-- Favicon & Mobile Home Screen Icon (White via Cloudinary) -->
+    <link rel="icon" type="image/png" href="https://res.cloudinary.com/shz1zcdu/image/upload/e_colorize:100,co_rgb:FFFFFF/v1797998830/Untitled_Design_4.png" />
+    <link rel="shortcut icon" type="image/png" href="https://res.cloudinary.com/shz1zcdu/image/upload/e_colorize:100,co_rgb:FFFFFF/v1797998830/Untitled_Design_4.png" />
+    <link rel="apple-touch-icon" href="https://res.cloudinary.com/shz1zcdu/image/upload/e_colorize:100,co_rgb:FFFFFF/b_rgb:1E1D1B/v1797998830/Untitled_Design_4.png" />
 
     <style>
       :root {
@@ -3247,25 +3233,7 @@
         }
       }
 
-      /* How It Works — sequential scroll pop-up */
-      .process-card.reveal {
-        opacity: 0;
-        transform: translateY(22px) scale(0.97);
-        transition: opacity 520ms var(--ease-snappy), transform 520ms var(--ease-snappy);
-      }
-
-      .process-card.reveal.is-visible {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-
-      .process-card:nth-child(2).reveal {
-        transition-delay: 140ms;
-      }
-
-      .process-card:nth-child(3).reveal {
-        transition-delay: 280ms;
-      }
+      @media (prefers-reduced-motion: reduce) {
         html {
           scroll-behavior: auto;
         }
@@ -3287,6 +3255,7 @@
         .btn {
           transition: none;
         }
+      }
 
       /* 5. Fix iOS Safari date input alignment & keep calendar icon visible */
       input[type="date"].field-input {
@@ -3359,6 +3328,126 @@
         display: block;
       }
 
+    /* Prominent Editorial Announcement Banner (Packages) */
+      .packages-announcement {
+        margin-top: 1rem;
+        padding: 1rem 1.25rem;
+        border: 1px solid var(--border-hairline);
+        border-left: 3px solid var(--ink-primary);
+        background-color: #FAF8F4;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        max-width: 680px;
+      }
+
+      .packages-announcement-tag {
+        font-family: var(--font-sans);
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ink-primary);
+      }
+
+      .packages-announcement-copy {
+        margin: 0;
+        font-family: var(--font-sans);
+        font-size: 0.92rem;
+        line-height: 1.5;
+        color: var(--ink-primary);
+      }
+
+      /* How It Works — sequential scroll pop-up (no !important so hover still works) */
+      #process .process-card {
+        opacity: 0;
+        transform: translateY(34px) scale(0.95);
+        transition:
+          opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 280ms ease,
+          box-shadow 320ms ease;
+      }
+
+      #process .process-card.is-popped {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      #process .process-card.is-popped:hover {
+        transform: translateY(-6px) scale(1.015);
+        border-color: #2B2B2A;
+        box-shadow: 0 14px 32px rgba(43, 43, 42, 0.08);
+      }
+    
+    /* Dismissible Announcement Bar — sits BELOW header, hidden on hero */
+      .top-announcement {
+        position: fixed;
+        top: var(--header-h, 72px);
+        left: 0;
+        right: 0;
+        z-index: 95;
+        min-height: 38px;
+        background-color: #1E1D1B;
+        color: #FAF8F4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.45rem 2.5rem 0.45rem 1rem;
+        text-align: center;
+        transform: translateY(-100%);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 260ms ease, opacity 240ms ease;
+      }
+
+      .top-announcement.is-visible {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .top-announcement.is-dismissed {
+        transform: translateY(-100%);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .top-announcement-text {
+        margin: 0;
+        font-family: var(--font-sans);
+        font-size: 0.76rem;
+        line-height: 1.35;
+        letter-spacing: 0.03em;
+      }
+
+      .top-announcement-close {
+        position: absolute;
+        top: 50%;
+        right: 0.65rem;
+        transform: translateY(-50%);
+        width: 26px;
+        height: 26px;
+        border: 0;
+        background: transparent;
+        color: #FAF8F4;
+        font-size: 1.15rem;
+        line-height: 1;
+        cursor: pointer;
+        opacity: 0.8;
+      }
+
+      .top-announcement-close:hover {
+        opacity: 1;
+      }
+
+      @media (max-width: 640px) {
+        .top-announcement-text {
+          font-size: 0.72rem;
+        }
+      }
+
+
     </style>
   </head>
   <body>
@@ -3375,6 +3464,16 @@
 
     <!-- Top 2px Charcoal Scroll Progress Indicator -->
     <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+    <!-- Top Dismissible Announcement Bar -->
+    <div class="top-announcement" id="topAnnouncement" role="region" aria-label="Booking announcement">
+      <p class="top-announcement-text">
+        Early booking promo is now open for 2027 weddings &mdash; only 5 slots available. Message us to inquire about availability.
+      </p>
+      <button type="button" class="top-announcement-close" id="topAnnouncementClose" aria-label="Dismiss announcement">
+        &times;
+      </button>
+    </div>
 
     <!-- Fixed 3-Zone Editorial Navigation -->
     <header class="site-header" id="siteHeader">
@@ -3439,7 +3538,7 @@
             <div class="hero-slide is-active" data-slide="0">
               <img
                 class="hero-poster"
-                src="https://res.cloudinary.com/shz1zcdu/image/upload/v1798008998/MONDRAGON_EVENTS_MANAGEMENT.png"
+                src="https://res.cloudinary.com/shz1zcdu/image/upload/v1798024122/static-video-wide.png"
                 alt="Outdoor highland stone pavilion wedding ceremony in Bukidnon"
                 referrerpolicy="no-referrer"
               />
@@ -3450,7 +3549,7 @@
                 loop
                 playsinline
                 preload="none"
-                poster="https://res.cloudinary.com/shz1zcdu/image/upload/v1798008998/MONDRAGON_EVENTS_MANAGEMENT.png"
+                poster="https://res.cloudinary.com/shz1zcdu/image/upload/v1798024122/static-video-wide.png"
                 aria-hidden="true"
               ></video>
             </div>
@@ -3502,8 +3601,8 @@
       <section class="editorial-section" id="gallery" aria-labelledby="galleryHeading">
         <div class="container">
           <div class="section-head reveal">
-            <span class="section-index">01 / Lookbook</span>
-            <h2 class="section-title" id="galleryHeading">Selected Studies</h2>
+            <span class="section-index">01 / Filmstrip</span>
+            <h2 class="section-title" id="galleryHeading">Lookbook</h2>
           </div>
 
           <div class="gallery-tabs reveal" role="tablist" aria-label="Lookbook categories">
@@ -3763,6 +3862,7 @@
               >
                 <video
                   src="https://res.cloudinary.com/shz1zcdu/video/upload/v1798006952/AQP0RbctH-5KJsCVtC-hLOE-7v8tW3pa5kCww0MrfvI75f8JVrolBZNaOjswLG7mKPKE-FH8u8OUFzMDSH7Tbjnh6mjXUXvjAKzC2GRKW_aDRw.mp4"
+                  poster="https://res.cloudinary.com/shz1zcdu/video/upload/so_1/v1798006952/AQP0RbctH-5KJsCVtC-hLOE-7v8tW3pa5kCww0MrfvI75f8JVrolBZNaOjswLG7mKPKE-FH8u8OUFzMDSH7Tbjnh6mjXUXvjAKzC2GRKW_aDRw.jpg"
                   playsinline
                   loop
                   preload="auto"
@@ -3785,6 +3885,7 @@
               >
                 <video
                   src="https://res.cloudinary.com/shz1zcdu/video/upload/v1798006942/AQPnrZEzZZUdiQbTCqgAcxSJgxvR3TlMYvDB3XyHdF34_35Hl0FxWeqjJu_Ip_d7DXM2YVWNFULLsNK8e29zpTzuwtWVzDprRpI.mp4"
+                  poster="https://res.cloudinary.com/shz1zcdu/video/upload/so_1/v1798006942/AQPnrZEzZZUdiQbTCqgAcxSJgxvR3TlMYvDB3XyHdF34_35Hl0FxWeqjJu_Ip_d7DXM2YVWNFULLsNK8e29zpTzuwtWVzDprRpI.jpg"
                   playsinline
                   loop
                   preload="auto"
@@ -3807,7 +3908,7 @@
               rel="noopener noreferrer"
               class="gallery-fb-link"
             >
-              See more venue tours &amp; behind-the-scenes on Facebook
+              See more on Facebook 
             </a>
           </div>
       </section>
@@ -3820,9 +3921,13 @@
             <h2 class="section-title" id="packagesHeading">Wedding Packages</h2>
             <div class="packages-notes">
               <p class="packages-note-lead">One event per day. Quality over quantity.</p>
-              <p class="packages-note-sub">
-                Out-of-town bookings accepted across Luzon, Visayas, Mindanao, and international. Early booking promo through December 2027 (limited to 5 slots).
-              </p>
+              <div class="packages-announcement" role="note" aria-label="Booking announcement">
+                <span class="packages-announcement-tag">Announcement</span>
+                <p class="packages-announcement-copy">
+                  Out-of-town bookings accepted across <strong>Luzon, Visayas, Mindanao, and international</strong>.
+                  Early booking promo through <strong>December 2027</strong> &mdash; limited to <strong>5 slots</strong>.
+                </p>
+              </div>
             </div>
           </div>
 
@@ -5205,6 +5310,33 @@
 
         const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+        /* Top Announcement Bar — show below header only after scrolling past hero */
+        const topAnnouncement = document.getElementById("topAnnouncement");
+        const topAnnouncementClose = document.getElementById("topAnnouncementClose");
+        const landingHero = document.querySelector(".hero");
+        if (topAnnouncement && topAnnouncementClose) {
+          let announcementDismissed = false;
+
+          function syncAnnouncementVisibility() {
+            if (announcementDismissed) {
+              topAnnouncement.classList.remove("is-visible");
+              return;
+            }
+            const heroHeight = landingHero ? landingHero.offsetHeight : window.innerHeight;
+            const pastHero = window.scrollY > heroHeight * 0.75;
+            topAnnouncement.classList.toggle("is-visible", pastHero);
+          }
+
+          window.addEventListener("scroll", syncAnnouncementVisibility, { passive: true });
+          window.addEventListener("resize", syncAnnouncementVisibility, { passive: true });
+          syncAnnouncementVisibility();
+
+          topAnnouncementClose.addEventListener("click", function () {
+            announcementDismissed = true;
+            topAnnouncement.classList.remove("is-visible");
+            topAnnouncement.classList.add("is-dismissed");
+          });
+        }
         /* -------------------------------------------------------
            0. Intro Preloader Animation (Smooth Logo Glide, Once/Session)
         ------------------------------------------------------- */
@@ -5349,7 +5481,7 @@
         const landscapeVideos = [
           {
             src: "https://res.cloudinary.com/shz1zcdu/video/upload/v1798007292/AQMQU0VqKPvyVhbahqo2NPUwfL0wzntHo0kc5gcKDqaw2ETnpxhqe9iSCJnkjC5lD9_DJcG9xJDuH5gCxS2IyIQG67c7Wy9DNi8.mp4",
-            poster: "https://res.cloudinary.com/shz1zcdu/image/upload/v1798008998/MONDRAGON_EVENTS_MANAGEMENT.png",
+            poster: "https://res.cloudinary.com/shz1zcdu/image/upload/v1798024122/static-video-wide.png",
             alt: "Outdoor highland stone pavilion wedding ceremony in Bukidnon"
           }
         ];
@@ -7908,36 +8040,68 @@
             }
           });
         }
-        /* How It Works — sequential pop-up as user scrolls to the section */
+        /* How It Works — sequential pop-up replays on scroll down & scroll up */
+        const processSection = document.getElementById("process");
         const processCards = Array.from(document.querySelectorAll("#process .process-card"));
-        if (processCards.length) {
-          if ("IntersectionObserver" in window && !prefersReducedMotion) {
+        if (processSection && processCards.length) {
+          processCards.forEach(function (card) {
+            card.classList.remove("reveal", "is-visible");
+          });
+
+          let processTimers = [];
+          function clearProcessTimers() {
+            processTimers.forEach(function (id) {
+              window.clearTimeout(id);
+            });
+            processTimers = [];
+          }
+
+          function popProcessCards() {
+            clearProcessTimers();
+            processCards.forEach(function (card, idx) {
+              const t = window.setTimeout(function () {
+                card.classList.add("is-popped");
+              }, idx * 220);
+              processTimers.push(t);
+            });
+          }
+
+          function resetProcessCards() {
+            clearProcessTimers();
+            processCards.forEach(function (card) {
+              card.classList.remove("is-popped");
+            });
+          }
+
+          if ("IntersectionObserver" in window) {
             const processObserver = new IntersectionObserver(
-              function (entries, observer) {
+              function (entries) {
                 entries.forEach(function (entry) {
                   if (entry.isIntersecting) {
-                    const card = entry.target;
-                    const idx = processCards.indexOf(card);
-                    const delay = idx >= 0 ? idx * 180 : 0;
-                    window.setTimeout(function () {
-                      card.classList.add("is-popped");
-                    }, delay);
-                    observer.unobserve(card);
+                    popProcessCards();
+                  } else {
+                    resetProcessCards();
                   }
                 });
               },
-              { threshold: 0.25 }
+              { threshold: 0.15 }
             );
-
-            processCards.forEach(function (card) {
-              processObserver.observe(card);
-            });
+            processObserver.observe(processSection);
           } else {
-            processCards.forEach(function (card) {
-              card.classList.add("is-popped");
-            });
+            popProcessCards();
           }
         }
+        /* Smooth scroll for hero buttons & in-page anchor links */
+        document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+          link.addEventListener("click", function (e) {
+            const targetId = link.getAttribute("href");
+            if (!targetId || targetId === "#" || targetId === "#top") return;
+            const targetEl = document.querySelector(targetId);
+            if (!targetEl) return;
+            e.preventDefault();
+            targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
       })();
     </script>
   </body>
