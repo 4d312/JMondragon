@@ -26,6 +26,26 @@
       href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       crossorigin=""
     />
+
+    /* How It Works — reliable sequential pop-up on scroll */
+      #process .process-card {
+        opacity: 0;
+        transform: translateY(28px) scale(0.96);
+        transition:
+          opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 560ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+
+      #process .process-card.is-popped {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+    <!-- Favicon & Mobile Home Screen Icon -->
+    <link rel="icon" type="image/png" href="https://res.cloudinary.com/shz1zcdu/image/upload/v1797998830/Untitled_Design_4.png" />
+    <link rel="shortcut icon" type="image/png" href="https://res.cloudinary.com/shz1zcdu/image/upload/v1797998830/Untitled_Design_4.png" />
+    <link rel="apple-touch-icon" href="https://res.cloudinary.com/shz1zcdu/image/upload/v1797998830/Untitled_Design_4.png" />
+
     <style>
       :root {
         --bg-primary: #F6F5F2;
@@ -5201,48 +5221,50 @@
         const navBrandLogoEl = document.querySelector("#brandWordmark .brand-logo");
 
         if (preloaderEl) {
-          if (prefersReducedMotion) {
-            preloaderEl.classList.add("is-done");
+          if (heroSectionEl) {
+            heroSectionEl.classList.add("hero-intro-pending");
+          }
+
+          function runIntroGlide() {
+            window.setTimeout(function () {
+              if (preloaderLogoEl && navBrandLogoEl) {
+                const preRect = preloaderLogoEl.getBoundingClientRect();
+                const navRect = navBrandLogoEl.getBoundingClientRect();
+                if (preRect.height > 0 && navRect.height > 0) {
+                  const dx = navRect.left + navRect.width / 2 - (preRect.left + preRect.width / 2);
+                  const dy = navRect.top + navRect.height / 2 - (preRect.top + preRect.height / 2);
+                  const scale = navRect.height / preRect.height;
+                  preloaderLogoEl.style.transform =
+                    "translate3d(" +
+                    dx.toFixed(1) +
+                    "px, " +
+                    dy.toFixed(1) +
+                    "px, 0) scale(" +
+                    scale.toFixed(3) +
+                    ")";
+                } else {
+                  preloaderLogoEl.style.transform = "translate3d(-38vw, -42vh, 0) scale(0.55)";
+                }
+              }
+            }, 600);
+
+            window.setTimeout(function () {
+              preloaderEl.classList.add("is-fading");
+              if (heroSectionEl) {
+                heroSectionEl.classList.remove("hero-intro-pending");
+              }
+            }, 1200);
+
+            window.setTimeout(function () {
+              preloaderEl.classList.add("is-done");
+            }, 1850);
+          }
+
+          if (preloaderLogoEl && !preloaderLogoEl.complete) {
+            preloaderLogoEl.addEventListener("load", runIntroGlide, { once: true });
+            preloaderLogoEl.addEventListener("error", runIntroGlide, { once: true });
           } else {
-
-            if (heroSectionEl) {
-              heroSectionEl.classList.add("hero-intro-pending");
-            }
-
-            window.requestAnimationFrame(function () {
-              window.setTimeout(function () {
-                if (preloaderLogoEl && navBrandLogoEl) {
-                  const preRect = preloaderLogoEl.getBoundingClientRect();
-                  const navRect = navBrandLogoEl.getBoundingClientRect();
-                  if (preRect.height > 0 && navRect.height > 0) {
-                    const dx = navRect.left + navRect.width / 2 - (preRect.left + preRect.width / 2);
-                    const dy = navRect.top + navRect.height / 2 - (preRect.top + preRect.height / 2);
-                    const scale = navRect.height / preRect.height;
-                    preloaderLogoEl.style.transform =
-                      "translate3d(" +
-                      dx.toFixed(1) +
-                      "px, " +
-                      dy.toFixed(1) +
-                      "px, 0) scale(" +
-                      scale.toFixed(3) +
-                      ")";
-                  } else {
-                    preloaderLogoEl.style.transform = "translate3d(-38vw, -42vh, 0) scale(0.55)";
-                  }
-                }
-              }, 240);
-
-              window.setTimeout(function () {
-                preloaderEl.classList.add("is-fading");
-                if (heroSectionEl) {
-                  heroSectionEl.classList.remove("hero-intro-pending");
-                }
-              }, 540);
-
-              window.setTimeout(function () {
-                preloaderEl.classList.add("is-done");
-              }, 1100);
-            });
+            runIntroGlide();
           }
         }
 
@@ -7885,6 +7907,36 @@
               closeAboutModal();
             }
           });
+        }
+        /* How It Works — sequential pop-up as user scrolls to the section */
+        const processCards = Array.from(document.querySelectorAll("#process .process-card"));
+        if (processCards.length) {
+          if ("IntersectionObserver" in window && !prefersReducedMotion) {
+            const processObserver = new IntersectionObserver(
+              function (entries, observer) {
+                entries.forEach(function (entry) {
+                  if (entry.isIntersecting) {
+                    const card = entry.target;
+                    const idx = processCards.indexOf(card);
+                    const delay = idx >= 0 ? idx * 180 : 0;
+                    window.setTimeout(function () {
+                      card.classList.add("is-popped");
+                    }, delay);
+                    observer.unobserve(card);
+                  }
+                });
+              },
+              { threshold: 0.25 }
+            );
+
+            processCards.forEach(function (card) {
+              processObserver.observe(card);
+            });
+          } else {
+            processCards.forEach(function (card) {
+              card.classList.add("is-popped");
+            });
+          }
         }
       })();
     </script>
