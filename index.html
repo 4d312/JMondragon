@@ -3227,7 +3227,25 @@
         }
       }
 
-      @media (prefers-reduced-motion: reduce) {
+      /* How It Works — sequential scroll pop-up */
+      .process-card.reveal {
+        opacity: 0;
+        transform: translateY(22px) scale(0.97);
+        transition: opacity 520ms var(--ease-snappy), transform 520ms var(--ease-snappy);
+      }
+
+      .process-card.reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      .process-card:nth-child(2).reveal {
+        transition-delay: 140ms;
+      }
+
+      .process-card:nth-child(3).reveal {
+        transition-delay: 280ms;
+      }
         html {
           scroll-behavior: auto;
         }
@@ -3249,7 +3267,78 @@
         .btn {
           transition: none;
         }
+
+      /* 5. Fix iOS Safari date input alignment & keep calendar icon visible */
+      input[type="date"].field-input {
+        -webkit-appearance: none;
+        appearance: none;
+        text-align: left;
+        display: block;
+        width: 100%;
+        min-height: 46px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231E1D1B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        background-size: 16px 16px;
+        padding-right: 40px;
       }
+
+      input[type="date"].field-input::-webkit-date-and-time-value {
+        text-align: left;
+      }
+
+      /* 6B. Mobile calendar: show clean colored dots instead of "Booked"/"Reserved" text */
+      .cal-legend {
+        gap: 1.15rem;
+      }
+
+      @media (max-width: 767px) {
+        .cal-pill--reserved,
+        .cal-pill--booked {
+          font-size: 0;
+          width: 7px;
+          height: 7px;
+          min-width: 0;
+          padding: 0;
+          border-radius: 50%;
+          margin-top: 3px;
+        }
+      }
+
+      /* 7A. Minimal fullscreen image pop for About Juven & The Team */
+      .about-slot img {
+        cursor: zoom-in;
+      }
+
+      .about-image-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 250;
+        background: rgba(20, 19, 17, 0.92);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        opacity: 0;
+        visibility: hidden;
+        cursor: zoom-out;
+        transition: opacity 220ms ease, visibility 220ms;
+      }
+
+      .about-image-modal.is-open {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .about-image-modal img {
+        max-width: 100%;
+        max-height: 92svh;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        display: block;
+      }
+
     </style>
   </head>
   <body>
@@ -3656,7 +3745,7 @@
                   src="https://res.cloudinary.com/shz1zcdu/video/upload/v1798006952/AQP0RbctH-5KJsCVtC-hLOE-7v8tW3pa5kCww0MrfvI75f8JVrolBZNaOjswLG7mKPKE-FH8u8OUFzMDSH7Tbjnh6mjXUXvjAKzC2GRKW_aDRw.mp4"
                   playsinline
                   loop
-                  preload="metadata"
+                  preload="auto"
                 ></video>
                 <span class="gallery-video-overlay" aria-hidden="true">
                   <span class="gallery-play-icon">&#9654;</span>
@@ -3678,7 +3767,7 @@
                   src="https://res.cloudinary.com/shz1zcdu/video/upload/v1798006942/AQPnrZEzZZUdiQbTCqgAcxSJgxvR3TlMYvDB3XyHdF34_35Hl0FxWeqjJu_Ip_d7DXM2YVWNFULLsNK8e29zpTzuwtWVzDprRpI.mp4"
                   playsinline
                   loop
-                  preload="metadata"
+                  preload="auto"
                 ></video>
                 <span class="gallery-video-overlay" aria-hidden="true">
                   <span class="gallery-play-icon">&#9654;</span>
@@ -4916,12 +5005,10 @@
                         <span class="cal-legend-dot cal-legend-dot--open" aria-hidden="true"></span>
                         Open
                       </span>
-                      <span aria-hidden="true">&middot;</span>
                       <span class="cal-legend-item">
                         <span class="cal-legend-dot cal-legend-dot--reserved" aria-hidden="true"></span>
                         Reserved
                       </span>
-                      <span aria-hidden="true">&middot;</span>
                       <span class="cal-legend-item">
                         <span class="cal-legend-dot cal-legend-dot--booked" aria-hidden="true"></span>
                         Booked
@@ -5114,21 +5201,9 @@
         const navBrandLogoEl = document.querySelector("#brandWordmark .brand-logo");
 
         if (preloaderEl) {
-          let introAlreadyPlayed = false;
-          try {
-            introAlreadyPlayed = sessionStorage.getItem("jm_intro_played") === "1";
-          } catch (_err) {
-            introAlreadyPlayed = false;
-          }
-
-          if (introAlreadyPlayed || prefersReducedMotion) {
+          if (prefersReducedMotion) {
             preloaderEl.classList.add("is-done");
           } else {
-            try {
-              sessionStorage.setItem("jm_intro_played", "1");
-            } catch (_err) {
-              /* Ignore storage restrictions */
-            }
 
             if (heroSectionEl) {
               heroSectionEl.classList.add("hero-intro-pending");
@@ -6664,8 +6739,38 @@
           });
         }
 
-        if (lightboxClose) {
-          lightboxClose.addEventListener("click", closeLightbox);
+        /* Auto-pause any playing BTS video once it leaves view or user switches tabs */
+        if (lookbookStrip && "IntersectionObserver" in window) {
+          const btsVideoFrames = lookbookStrip.querySelectorAll(".gallery-frame--video");
+          const btsObserver = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                const frame = entry.target;
+                const vid = frame.querySelector("video");
+                if (!vid) return;
+                if (!entry.isIntersecting && !vid.paused) {
+                  vid.pause();
+                  frame.classList.remove("is-playing");
+                }
+              });
+            },
+            { threshold: 0.2 }
+          );
+          btsVideoFrames.forEach(function (frame) {
+            btsObserver.observe(frame);
+          });
+
+          document.addEventListener("visibilitychange", function () {
+            if (document.hidden) {
+              btsVideoFrames.forEach(function (frame) {
+                const vid = frame.querySelector("video");
+                if (vid && !vid.paused) {
+                  vid.pause();
+                  frame.classList.remove("is-playing");
+                }
+              });
+            }
+          });
         }
 
         if (lightboxPrev) {
@@ -7720,12 +7825,66 @@
           measureStageHeight();
           renderCarousel(0, true);
           startAutoAdvance();
+
+          if ("IntersectionObserver" in window && !prefersReducedMotion) {
+            let teasedOnView = false;
+            const testimonialViewObserver = new IntersectionObserver(
+              function (entries) {
+                entries.forEach(function (entry) {
+                  if (entry.isIntersecting && !teasedOnView) {
+                    teasedOnView = true;
+                    window.setTimeout(function () {
+                      if (!isPointerInteracting && !isHoverPaused && !document.hidden) {
+                        rotateBy(1, true);
+                      }
+                    }, 900);
+                  }
+                });
+              },
+              { threshold: 0.45 }
+            );
+            testimonialViewObserver.observe(testimonialsStage);
+          }
           if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(function () {
               measureStageHeight();
               renderCarousel(0, true);
             });
           }
+        }
+        /* 7B. Minimal Fullscreen Image Pop for About Juven & The Team */
+        const aboutImgs = document.querySelectorAll(".about-slot img");
+        if (aboutImgs.length) {
+          const aboutModal = document.createElement("div");
+          aboutModal.className = "about-image-modal";
+          aboutModal.setAttribute("aria-hidden", "true");
+          const aboutModalImg = document.createElement("img");
+          aboutModalImg.alt = "";
+          aboutModalImg.referrerPolicy = "no-referrer";
+          aboutModal.appendChild(aboutModalImg);
+          document.body.appendChild(aboutModal);
+
+          function closeAboutModal() {
+            aboutModal.classList.remove("is-open");
+            aboutModal.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = "";
+          }
+
+          aboutImgs.forEach(function (img) {
+            img.addEventListener("click", function () {
+              aboutModalImg.src = img.currentSrc || img.src;
+              aboutModal.classList.add("is-open");
+              aboutModal.setAttribute("aria-hidden", "false");
+              document.body.style.overflow = "hidden";
+            });
+          });
+
+          aboutModal.addEventListener("click", closeAboutModal);
+          document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && aboutModal.classList.contains("is-open")) {
+              closeAboutModal();
+            }
+          });
         }
       })();
     </script>
